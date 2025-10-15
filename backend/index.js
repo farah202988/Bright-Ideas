@@ -24,5 +24,5 @@ app.use("/api/auth", authRoutes);//Déclaration des routes d'authentification
 app.listen(5000,()=>{
  
   connectDB();//Connexion à la base de données MongoDB quand le serveur démarre
-  console.log("server is running on port 3000");
+  console.log(`Server is running on port ${PORT}`);
 })

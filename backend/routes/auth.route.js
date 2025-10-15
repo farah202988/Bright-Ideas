@@ -1,12 +1,11 @@
 import express from "express";
-import {signup} from ". ./controllers/auth.controller.js"
+import { signup, login, logout } from "../controllers/auth.controller.js";
 
 const router = express.Router();
 
-router.get("/signup", signup);
+// Routes d'authentification
+router.post("/signup", signup);   // POST pour créer un nouvel utilisateur
+router.post("/login", login);     // POST pour se connecter
+router.post("/logout", logout);   // POST pour se déconnecter
 
-router.get("/login", login);
-
-router.get("/logout", logout);
-
-export default router ;
+export default router;
