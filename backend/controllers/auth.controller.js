@@ -4,32 +4,55 @@ import { generateTokenAndSetCookie } from "../utils/generateTokenAndSetCookie.js
 
 //SIGNUP 
 export const signup = async (req, res) => {
-  const { email, password, name } = req.body;
+  const { name, alias, email, password, confirmPassword } = req.body;
 
   try {
-    if (!email || !password || !name) {
+    // ✅ Vérification des champs obligatoires
+    if (!name || !alias || !email || !password || !confirmPassword) {
       throw new Error("All fields are required");
     }
 
+    // ✅ Validation de l'email (structure générale standard)
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(email)) {
+      throw new Error("Email invalide. Format attendu : exemple@domaine.com");
+    }
+
+    // ✅ Validation du mot de passe (>=8 caractères, majuscule, minuscule, chiffre)
+    const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
+    if (!passwordRegex.test(password)) {
+      throw new Error("Le mot de passe doit contenir au moins 8 caractères, une majuscule, une minuscule et un chiffre");
+    }
+
+    // ✅ Vérification confirmPassword
+    if (password !== confirmPassword) {
+      throw new Error("Le mot de passe et la confirmation ne correspondent pas");
+    }
+
+    // ✅ Vérifier si l'utilisateur existe déjà
     const userAlreadyExists = await User.findOne({ email });
     if (userAlreadyExists) {
       return res.status(400).json({ success: false, message: "User already exists" });
     }
 
+    // ✅ Hash du mot de passe
     const hashedPassword = await bcryptjs.hash(password, 10);
 
+    // ✅ Génération du token de vérification
     const verificationToken = Math.floor(100000 + Math.random() * 900000).toString();
 
     const user = new User({
+      name,
+      alias,
       email,
       password: hashedPassword,
-      name,
       verificationToken,
       verificationTokenExpiresAt: Date.now() + 24 * 60 * 60 * 1000, // 24h
     });
 
     await user.save();
 
+    // ✅ Création du cookie JWT
     generateTokenAndSetCookie(res, user._id);
 
     res.status(201).json({
@@ -81,6 +104,7 @@ export const login = async (req, res) => {
     res.status(400).json({ success: false, message: error.message });
   }
 };
+
 
 // LOGOUT
 export const logout = (req, res) => {
